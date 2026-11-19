@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+import re
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -38,6 +39,27 @@ class AnalysisAPITest(unittest.TestCase):
             future = client.post("/api/analyses", files={"file": ("photo.png", fixtures.image_bytes(), "image/png")}, data={"captured_on": "2999-01-01"})
             self.assertEqual(future.status_code, 422)
             self.assertEqual(client.get("/api/analyses").json()["total"], 0)
+
+    def test_frontend_files_are_not_reused_from_a_previous_version(self):
+        with tempfile.TemporaryDirectory() as temp, self.client(Path(temp)) as client:
+            for path in ("/", "/app.js", "/comparison.js", "/report.js", "/style.css"):
+                with self.subTest(path=path):
+                    response = client.get(path)
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(response.headers.get("cache-control"), "no-store")
+
+    def test_page_uses_the_same_content_version_for_styles_and_modules(self):
+        with tempfile.TemporaryDirectory() as temp, self.client(Path(temp)) as client:
+            html = client.get("/").text
+            style = re.search(r'href="(/assets/([0-9a-f]{16})/style.css)"', html)
+            self.assertIsNotNone(style, "The page must load content-versioned frontend files")
+            prefix = f"/assets/{style.group(2)}"
+            self.assertIn(f'src="{prefix}/app.js"', html)
+            self.assertEqual(client.get(style.group(1)).status_code, 200)
+            for module in ("app.js", "comparison.js", "report.js", "report-insights.js"):
+                response = client.get(f"{prefix}/{module}")
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.headers.get("cache-control"), "no-store")
 
     def test_file_size_limit_and_unknown_record(self):
         with tempfile.TemporaryDirectory() as temp, self.client(Path(temp), max_upload_bytes=10) as client:
