@@ -1,4 +1,5 @@
 import { renderCaptureContext } from "./capture-context.js";
+import { buildReportInsights } from "./report-insights.js";
 
 const $ = id => document.getElementById(id);
 
@@ -103,6 +104,12 @@ export function renderComparisonReport(result, getChangedLabels) {
   $("report-day-total").textContent = days === 0 ? "같은 날" : `${days}일`;
   $("report-config-summary").textContent = sameSettings ? "동일함" : "차이 있음";
   $("report-config-summary").classList.toggle("different", !sameSettings);
+  $("report-comments").replaceChildren(...buildReportInsights(result).map(comment => {
+    const article = element("article", "", "report-comment");
+    article.classList.toggle("notice-comment", comment.kind === "notice");
+    article.append(element("h3", comment.title), element("p", comment.body));
+    return article;
+  }));
   if (!sameSettings) {
     $("report-explanation").textContent = "분석 조건이 다르면 같은 사진에서도 탐지 개수가 달라질 수 있어요. 이 차이는 참고용으로 봐 주세요.";
   } else if (delta === 0) {
