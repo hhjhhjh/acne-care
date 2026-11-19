@@ -99,6 +99,10 @@ export function renderComparisonReport(result, getChangedLabels) {
   $("report-period").textContent = `${first.captured_on} → ${last.captured_on} · ${formatInterval(days)}`;
   $("report-delta").textContent = formatCountDelta(delta);
   $("report-counts").textContent = `첫 기록 ${first.count}개 → 마지막 기록 ${last.count}개`;
+  $("report-record-total").textContent = `${records.length}개`;
+  $("report-day-total").textContent = days === 0 ? "같은 날" : `${days}일`;
+  $("report-config-summary").textContent = sameSettings ? "동일함" : "차이 있음";
+  $("report-config-summary").classList.toggle("different", !sameSettings);
   if (!sameSettings) {
     $("report-explanation").textContent = "분석 조건이 다르면 같은 사진에서도 탐지 개수가 달라질 수 있어요. 이 차이는 참고용으로 봐 주세요.";
   } else if (delta === 0) {

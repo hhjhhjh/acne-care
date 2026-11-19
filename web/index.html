@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
   <title>acne-care · 나의 피부 기록</title>
   <link rel="stylesheet" href="/style.css">
@@ -10,31 +10,36 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="/" aria-label="acne-care 처음으로"><span class="brand-mark" aria-hidden="true"></span>acne<span class="brand-light">care</span><span class="beta">PROTOTYPE</span></a>
-    <nav aria-label="주 메뉴"><button class="nav-button active" id="analysis-tab" aria-current="page">사진 분석</button><button class="nav-button" id="history-tab">분석 기록</button><button class="nav-button" id="comparison-tab">기록 비교</button></nav>
-    <span class="local-badge">이 기기에 저장</span>
+    <div class="app-brand"><a class="brand" href="/" aria-label="acne-care 처음으로"><span class="brand-mark" aria-hidden="true"></span>acne<span class="brand-light">care</span></a><p class="brand-caption">나를 위한 피부 기록</p></div>
+    <nav aria-label="주 메뉴">
+      <button class="nav-button active" id="analysis-tab" aria-current="page"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 6 9.5 3.5h5L16 6h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3Z"/><circle cx="12" cy="12.5" r="4"/></svg><span>사진 분석</span></button>
+      <button class="nav-button" id="history-tab"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 11h16m-11 4h2m3 0h2m-7 3h2"/></svg><span>나의 기록</span></button>
+      <button class="nav-button" id="comparison-tab"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 4v15a1 1 0 0 0 1 1h15M8 14l4-5 4 3 4-7"/><circle cx="8" cy="14" r="1"/><circle cx="12" cy="9" r="1"/><circle cx="16" cy="12" r="1"/></svg><span>기록 비교</span></button>
+    </nav>
+    <div class="sidebar-note"><span class="sidebar-note-mark" aria-hidden="true">✦</span><p>사진으로 남기고,<br>기록으로 비교해요.</p><span>매일의 피부를 차근차근.</span></div>
+    <span class="local-badge">피부 기록</span>
   </header>
   <main>
+    <div class="workspace-topbar"><span>나의 피부 기록</span><span>사진으로 남기는 작은 변화</span></div>
     <div id="notice" class="notice" role="alert" hidden></div>
     <section id="analysis-page" aria-label="사진 분석">
       <div id="analysis-entry">
-        <div class="intro"><p class="eyebrow">A LITTLE CARE, EVERY DAY</p><h1 id="intro-title">피부의 변화를,<br>기록부터 차근차근.</h1><p class="intro-copy">사진 한 장으로 여드름 탐지 결과를 확인하고<br class="desktop-break"> 오늘의 피부 기록을 남겨보세요.</p></div>
+        <div class="intro"><p class="eyebrow">오늘의 기록</p><h1 id="intro-title">오늘의 피부를<br><span class="text-accent">기록해 보세요</span></h1><p class="intro-copy">사진 한 장으로 탐지 결과를 확인하고,<br class="desktop-break"> 지난 기록과 함께 살펴보세요.</p></div>
         <div class="analysis-layout">
           <section class="card upload-card" aria-labelledby="upload-title">
-            <div class="card-heading"><div><p class="step-label">PHOTO ANALYSIS</p><h2 id="upload-title" tabindex="-1">오늘의 사진</h2></div><span id="model-status" class="status-pill" role="status">모델 연결 확인 중</span></div>
+            <div class="card-heading"><div><p class="step-label">사진 분석</p><h2 id="upload-title" tabindex="-1">사진 한 장으로 시작해요</h2></div><span id="model-status" class="status-pill" role="status">모델 연결 확인 중</span></div>
             <form id="upload-form">
               <input type="file" id="photo-file" class="visually-hidden" accept="image/jpeg,image/png,image/webp" aria-label="얼굴 사진 선택" aria-describedby="file-spec upload-error">
               <input type="file" id="camera-file" accept="image/*" capture="user" hidden>
               <label for="photo-file" id="drop-zone" class="drop-zone">
-                <span id="upload-prompt"><svg width="52" height="52" viewBox="0 0 52 52" fill="none" aria-hidden="true"><rect x="8" y="8" width="36" height="36" rx="10" stroke="currentColor" stroke-width="1.5"/><circle cx="20" cy="20" r="3.5" stroke="currentColor" stroke-width="1.5"/><path d="m10 37 11-10 8 7 7-6 7 8" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><strong>얼굴 사진을 올려주세요</strong><span class="upload-drop-hint">사진을 끌어놓거나 눌러서 선택하세요.</span><span class="file-spec" id="file-spec">JPG · PNG · WEBP / 최대 10MB</span><span class="choose-file">사진 선택하기 <span aria-hidden="true">↗</span></span></span>
+                <span id="upload-prompt"><span class="upload-symbol"><svg width="48" height="48" viewBox="0 0 52 52" fill="none" aria-hidden="true"><rect x="8" y="8" width="36" height="36" rx="10" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="20" r="3.5" stroke="currentColor" stroke-width="2"/><path d="m10 37 11-10 8 7 7-6 7 8" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><strong>어떤 사진을 기록할까요?</strong><span class="upload-drop-hint">사진을 끌어놓거나 눌러서 선택하세요.</span><span class="choose-file">사진 선택하기 <span aria-hidden="true">＋</span></span><span class="file-spec" id="file-spec">JPG · PNG · WEBP · 최대 10MB</span></span>
                 <img id="preview" alt="선택한 사진 미리보기" hidden>
                 <span id="change-photo" class="change-photo" hidden>다른 사진 선택</span>
               </label>
               <button id="take-photo" type="button" class="secondary-button camera-button" hidden>사진 찍기</button>
               <div class="photo-meta" aria-live="polite"><span id="file-name">선택한 사진이 없습니다.</span><span id="file-size"></span></div>
               <p id="upload-error" class="upload-error" role="alert" hidden></p>
-              <label class="date-label" for="captured-on">촬영일 <span>사진을 찍은 날짜를 선택해 주세요.</span></label>
-              <input id="captured-on" name="captured_on" type="date" required>
+              <div class="capture-date-row"><label class="date-label" for="captured-on">촬영한 날짜 <span>사진을 찍은 날로 맞춰주세요.</span></label><input id="captured-on" name="captured_on" type="date" required></div>
               <details id="capture-context-fields" class="capture-context-fields">
                 <summary>촬영 조건과 한 줄 메모 <span>(선택)</span></summary>
                 <fieldset id="capture-context-inputs" aria-label="촬영 조건과 메모">
@@ -55,48 +60,44 @@
                   </label>
                 </fieldset>
               </details>
-              <button id="analyze-button" class="primary-button" type="submit" disabled><span id="analyze-label">사진 분석하고 기록하기</span><span aria-hidden="true">→</span></button>
+              <button id="analyze-button" class="primary-button" type="submit" disabled><span id="analyze-label">분석하고 기록하기</span><span aria-hidden="true">→</span></button>
               <p id="analysis-progress" class="progress-text" role="status" hidden>사진을 분석하고 있습니다. 잠시만 기다려 주세요.</p>
               <p id="storage-note" class="storage-note">사진과 분석 결과는 서버를 실행한 Mac에 저장돼요.</p>
             </form>
           </section>
-          <aside class="guide" aria-labelledby="guide-title"><p class="step-label">BEFORE YOU START</p><h2 id="guide-title">비슷하게 찍을수록,<br>비교하기 좋아요.</h2><p class="guide-intro">촬영 조건에 따라 탐지 결과가 달라질 수 있어요. 매번 비슷한 환경에서 촬영해 주세요.</p><div class="guide-item"><span class="guide-icon" aria-hidden="true">☀</span><div><h3>밝고 고른 조명</h3><p>얼굴에 짙은 그림자가 생기지 않는 곳에서 찍어주세요.</p></div></div><div class="guide-item"><span class="guide-icon" aria-hidden="true">◎</span><div><h3>비슷한 각도와 거리</h3><p>얼굴이 선명하게 보이도록, 같은 방향과 거리에서 찍어주세요.</p></div></div><div class="guide-item"><span class="guide-icon" aria-hidden="true">◇</span><div><h3>필터 없이 자연스럽게</h3><p>피부 보정이나 뷰티 필터를 사용하지 않은 사진이 좋아요.</p></div></div><p class="guide-footnote">분석 후 ‘기록 비교’에서 두 사진의 결과를 확인할 수 있습니다. 같은 사람의 비슷한 촬영 조건인 기록을 선택해 주세요.</p></aside>
+          <aside class="guide" aria-labelledby="guide-title"><p class="step-label">촬영 가이드</p><h2 id="guide-title">비슷하게 찍으면<br>비교하기 좋아요</h2><p class="guide-intro">다음 사진도 같은 환경에서 찍어주세요.</p><div class="guide-item"><span class="guide-icon" aria-hidden="true">☀</span><div><h3>조명은 밝고 고르게</h3><p>얼굴에 짙은 그림자가 생기지 않는 곳이 좋아요.</p></div></div><div class="guide-item"><span class="guide-icon" aria-hidden="true">◎</span><div><h3>각도와 거리는 비슷하게</h3><p>같은 방향에서 피부가 선명하게 보이도록 찍어주세요.</p></div></div><div class="guide-item"><span class="guide-icon" aria-hidden="true">◇</span><div><h3>뷰티 필터는 잠시 꺼두기</h3><p>피부 보정 없이 자연스러운 사진을 선택해 주세요.</p></div></div><div class="guide-next"><span aria-hidden="true">↗</span><div><strong>사진이 모이면, 기록 비교</strong><p>같은 사람의 사진을 선택해 탐지 결과를 함께 살펴볼 수 있어요.</p></div></div></aside>
         </div>
       </div>
       <section id="result" class="card result-card" aria-labelledby="result-title" hidden>
         <div class="card-heading">
-          <div><h1 id="result-title" tabindex="-1">사진 분석 결과</h1><p id="result-date" class="muted"></p></div>
+          <div><p class="eyebrow">분석 완료</p><h1 id="result-title" tabindex="-1">이번 사진의 탐지 결과</h1><p id="result-date" class="muted"></p></div>
           <button id="new-analysis" type="button" class="text-button">새 사진 분석하기 <span aria-hidden="true">↗</span></button>
         </div>
         <div class="result-layout">
           <div class="result-summary">
-            <div class="result-metric"><span class="metric-label">여드름 탐지 개수</span><p class="count"><span id="result-count">0</span><span>개</span></p></div>
+            <div class="result-metric"><span class="metric-label">사진 속 여드름 탐지 개수</span><p class="count"><span id="result-count">0</span><span>개</span></p></div>
             <p id="result-message" class="muted"></p>
             <p class="saved-badge">✓ 분석 기록에 저장됐어요.</p>
           </div>
           <div class="result-visual">
             <div class="image-tabs" role="group" aria-label="이미지 표시"><button id="show-annotated" type="button" class="selected" aria-pressed="true">탐지 결과</button><button id="show-original" type="button" aria-pressed="false">원본 사진</button></div>
-            <div class="result-image-wrap"><img id="result-image" alt="여드름 탐지 결과"></div>
+            <div id="result-viewer"></div>
             <p id="result-label-guide" class="muted" hidden>#이 붙은 숫자는 상자 번호이고, 그 뒤 숫자는 모델의 탐지 점수예요.</p>
           </div>
           <div class="result-actions"><button id="compare-current" type="button" class="secondary-button">과거 기록과 비교하기 <span aria-hidden="true">→</span></button></div>
           <div class="result-details">
             <div id="result-capture-context" class="result-capture-context"></div>
-            <details id="result-detection-details" class="model-details">
-              <summary>탐지 점수 보기</summary>
-              <p class="confidence-help">모델의 탐지 점수이며 의학적 확률을 뜻하지 않습니다.</p>
-              <ol id="detection-list" class="detection-list"></ol>
-            </details>
             <details id="result-model-details" class="model-details"><summary>분석에 사용한 모델 정보</summary><dl id="model-details"></dl></details>
           </div>
         </div>
       </section>
     </section>
-    <section id="history-page" aria-labelledby="history-title" hidden><div class="intro compact"><p class="eyebrow">YOUR RECORDS</p><h1 id="history-title">차곡차곡 쌓이는<br>나의 피부 기록.</h1><p class="intro-copy">촬영일별 사진과 분석 결과를 다시 확인하세요.</p></div><div class="history-heading"><p id="history-count" role="status">기록을 불러오는 중입니다.</p><button id="refresh-history" class="text-button">새로고침 ↻</button></div><div id="history-empty" class="card empty-state" hidden><span aria-hidden="true">▧</span><h2>아직 분석 기록이 없어요.</h2><p>사진을 분석하면 이곳에서 다시 볼 수 있습니다.</p><button id="start-analysis" class="primary-button">첫 사진 분석하기 →</button></div><div id="history-grid" class="history-grid"></div><button id="load-more" class="secondary-button" hidden>기록 더 보기</button></section>
+    <section id="history-page" aria-labelledby="history-title" hidden><div class="intro compact"><p class="eyebrow">차곡차곡 쌓이는 기록</p><h1 id="history-title">나의 피부 기록</h1><p class="intro-copy">사진에 남은 변화를 하나씩 살펴보세요.</p></div><div class="history-heading"><p id="history-count" role="status">기록을 불러오는 중입니다.</p><button id="refresh-history" class="text-button">새로고침 ↻</button></div><div id="history-empty" class="card empty-state" hidden><span aria-hidden="true">▧</span><h2>첫 기록을 남겨볼까요?</h2><p>사진을 분석하면 이곳에 차곡차곡 모여요.</p><button id="start-analysis" class="primary-button">첫 사진 분석하기 →</button></div><div id="history-grid" class="history-grid"></div><button id="load-more" class="secondary-button" hidden>기록 더 보기</button></section>
     <section id="comparison-page" aria-label="기록 비교" hidden>
       <div id="comparison-entry">
-      <div class="intro compact"><p class="eyebrow">SIDE BY SIDE</p><h1 id="comparison-title">지난 기록과 오늘을,<br>나란히 살펴보세요.</h1><p class="intro-copy">같은 사람의 사진을 두 장 이상 선택해 탐지 결과를 비교하세요.<br>조명, 각도와 보이는 피부 범위가 비슷한 기록이 좋아요.</p></div>
+      <div class="intro compact"><p class="eyebrow">변화를 살펴보는 시간</p><h1 id="comparison-title">기록을 모아<br><span class="text-accent">한눈에 비교해요</span></h1><p class="intro-copy">같은 사람의 사진을 두 장 이상 선택해 주세요.<br>조명과 각도, 보이는 피부 범위가 비슷하면 좋아요.</p></div>
       <form id="comparison-form" class="card comparison-picker">
+        <div class="card-heading"><h2>어떤 기록을 비교할까요?</h2></div>
         <div class="comparison-fields">
           <label for="previous-record">이전 기록<select id="previous-record" required aria-describedby="comparison-picker-status"><option value="">기록을 불러오는 중입니다.</option></select></label>
           <label for="current-record">현재 기록<select id="current-record" required aria-describedby="comparison-picker-status"><option value="">기록을 불러오는 중입니다.</option></select></label>
@@ -109,29 +110,33 @@
         <p id="comparison-picker-status" class="muted" role="status"></p><button id="more-comparison-records" type="button" class="secondary-button" hidden>선택할 기록 더 불러오기</button>
       </form>
       <section id="comparison-result" class="card comparison-result" aria-labelledby="comparison-result-title" hidden>
-        <div class="card-heading"><div><p class="step-label">RECORD COMPARISON</p><h2 id="comparison-result-title">기록별 탐지 결과</h2></div><p id="comparison-interval" class="muted"></p></div>
+        <div class="card-heading"><div><p class="step-label">비교 결과</p><h2 id="comparison-result-title">사진에 남은 기록을 살펴봐요</h2></div><div class="comparison-heading-actions"><p id="comparison-interval" class="muted"></p><button id="open-report" type="button" class="primary-button report-open">리포트 보기 <span aria-hidden="true">↗</span></button></div></div>
         <div class="comparison-metric" role="status"><span>첫 기록과 마지막 기록의 탐지 개수 차이</span><strong id="comparison-delta"></strong><p id="comparison-counts"></p></div>
-        <ul id="comparison-trend" class="report-bars comparison-trend" aria-label="기록별 탐지 개수" hidden></ul>
         <p class="comparison-caution">탐지 개수의 증감은 피부의 호전·악화 판정이 아닙니다. 촬영 조건이나 모델의 오탐·누락에 따라 결과가 달라질 수 있습니다. 같은 사람인지와 촬영 조건은 자동으로 확인하지 않습니다.</p>
         <p id="comparison-settings-notice" class="comparison-settings-notice" role="status"></p>
-        <button id="open-report" type="button" class="primary-button report-open">비교 리포트 보기 <span aria-hidden="true">→</span></button>
         <div class="image-tabs" role="group" aria-label="비교 이미지 표시"><button id="comparison-annotated" type="button" class="selected" aria-pressed="true">탐지 결과</button><button id="comparison-original" type="button" aria-pressed="false">원본 사진</button></div>
-        <div id="comparison-images" class="comparison-images"></div>
+        <div id="comparison-timeline" class="photo-timeline"></div>
+        <details class="all-comparison-photos"><summary>전체 사진 나란히 보기</summary><div id="comparison-images" class="comparison-images"></div></details>
         <details class="model-details"><summary>기록별 분석 설정 확인</summary><div class="comparison-table-wrap"><table class="comparison-table"><thead><tr id="comparison-setting-headings"></tr></thead><tbody id="comparison-settings"></tbody></table></div></details>
       </section>
       </div>
       <section id="comparison-report" class="card comparison-report" aria-labelledby="report-title" hidden>
         <header class="report-header">
-          <div><h1 id="report-title" tabindex="-1">피부 기록 비교 리포트</h1><p id="report-period"></p></div>
+          <div><p class="report-eyebrow">사진 기록 리포트</p><h1 id="report-title" tabindex="-1">내 피부 기록,<br>한눈에 보기</h1><p id="report-period"></p></div>
           <div class="report-controls">
             <button id="close-report" type="button" class="text-button">비교로 돌아가기</button>
             <button id="print-report" type="button" class="secondary-button">인쇄 · PDF 저장</button>
           </div>
         </header>
         <div class="report-summary">
-          <div><p class="report-metric-label">첫 기록과 마지막 기록의 차이</p><p id="report-delta" class="report-delta"></p></div>
+          <div><p class="report-metric-label">첫 기록과 마지막 기록의 탐지 개수 차이</p><p id="report-delta" class="report-delta"></p></div>
           <div><p id="report-counts" class="report-counts"></p><p id="report-explanation"></p></div>
         </div>
+        <dl class="report-facts" aria-label="비교 기록 요약">
+          <div><dt>비교한 기록</dt><dd id="report-record-total">—</dd></div>
+          <div><dt>촬영일 간격</dt><dd id="report-day-total">—</dd></div>
+          <div><dt>분석 설정</dt><dd id="report-config-summary">—</dd></div>
+        </dl>
         <section aria-labelledby="report-chart-title" class="report-section">
           <h2 id="report-chart-title">촬영일별 탐지 개수</h2>
           <ul id="report-bars" class="report-bars"></ul>
