@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import logging
+from hashlib import sha256
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 from datetime import date
 from uuid import UUID
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -62,8 +63,8 @@ def create_app(settings: Settings | None = None, *, detector: AcneDetector | Non
             if length and length.isdigit() and int(length) > settings.max_upload_bytes + 65536:
                 return JSONResponse(status_code=413, content={"detail": "사진은 10MB 이하로 선택해 주세요."})
         response = await call_next(request)
-        if preview_address or request.url.path.startswith("/api/"):
-            response.headers["Cache-Control"] = "no-store"
+        # HTML and its modules must come from the same current local app version.
+        response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
         return response
@@ -159,5 +160,21 @@ def create_app(settings: Settings | None = None, *, detector: AcneDetector | Non
             raise HTTPException(404, "저장된 이미지 파일을 찾을 수 없습니다.")
         return FileResponse(image_path, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
-    app.mount("/", StaticFiles(directory=PROJECT_ROOT / "web", html=True), name="web")
+    web_root = PROJECT_ROOT / "web"
+
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def frontend_index():
+        # Relative module imports retain this version prefix, including nested imports.
+        assets = sorted(path for path in web_root.iterdir() if path.suffix in {".html", ".css", ".js"})
+        digest = sha256()
+        for path in assets:
+            digest.update(path.name.encode())
+            digest.update(path.read_bytes())
+        prefix = f"/assets/{digest.hexdigest()[:16]}"
+        return (web_root / "index.html").read_text(encoding="utf-8").replace(
+            'href="/style.css"', f'href="{prefix}/style.css"'
+        ).replace('src="/app.js"', f'src="{prefix}/app.js"')
+
+    app.mount("/assets/{asset_version}", StaticFiles(directory=web_root), name="versioned-web")
+    app.mount("/", StaticFiles(directory=web_root, html=True), name="web")
     return app

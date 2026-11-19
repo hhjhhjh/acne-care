@@ -1,4 +1,5 @@
-import { comparisonRecordLabel, formatCountDelta, formatInterval, renderComparisonChart, renderComparisonReport } from "./report.js";
+import { comparisonRecordLabel, formatCountDelta, formatInterval, renderComparisonReport } from "./report.js";
+import { createPhotoTimeline } from "./photo-timeline.js";
 
 const $ = id => document.getElementById(id);
 const settingLabels = [
@@ -17,6 +18,7 @@ export function createComparison({ api, showPage, openRecord }) {
   const extraIds = new Set();
   let offset = 0, total = 0, loading = false, comparing = false;
   let result = null, limit = 2;
+  const photoTimeline = createPhotoTimeline($("comparison-timeline"));
 
   function setURL() {
     if ($("comparison-page").hidden) return;
@@ -148,6 +150,7 @@ export function createComparison({ api, showPage, openRecord }) {
   }
 
   function setImages(showAnnotated) {
+    photoTimeline.setAnnotated(showAnnotated);
     for (const [index, image] of Array.from($("comparison-images").querySelectorAll("img")).entries()) {
       const record = result.records[index];
       image.src = showAnnotated ? record.annotated_image_url : record.original_image_url;
@@ -171,9 +174,7 @@ export function createComparison({ api, showPage, openRecord }) {
     $("comparison-delta").textContent = formatCountDelta(last.count - first.count);
     $("comparison-counts").textContent = `첫 기록 ${first.count}개 → 마지막 기록 ${last.count}개`;
     $("comparison-interval").textContent = formatInterval(steps.reduce((days, step) => days + step.days_between, 0));
-    const chart = $("comparison-trend");
-    chart.hidden = selected.length <= 2;
-    renderComparisonChart(chart, result, changedSettingLabels, openRecord);
+    photoTimeline.render(result, changedSettingLabels);
     const settingsNotice = $("comparison-settings-notice");
     const changedLabels = [...new Set(steps.flatMap(changedSettingLabels))];
     settingsNotice.classList.toggle("different", changedLabels.length > 0);

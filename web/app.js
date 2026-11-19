@@ -1,6 +1,7 @@
 "use strict";
 import { createComparison } from "./comparison.js";
 import { configureCaptureContext, renderCaptureContext } from "./capture-context.js";
+import { createDetectionViewer } from "./detection-viewer.js";
 
 const $ = id => document.getElementById(id);
 let selectedFile = null, previewURL = null, busy = false, ready = false, currentRecord = null;
@@ -70,7 +71,10 @@ function selectFile(file) {
 }
 $("photo-file").addEventListener("change", event => selectFile(event.target.files[0]));
 const cameraInput = $("camera-file");
-$("take-photo").hidden = !matchMedia("(any-pointer: coarse)").matches;
+const touchPointer = matchMedia("(any-pointer: coarse)");
+function updateCameraAvailability() { $("take-photo").hidden = !touchPointer.matches; }
+touchPointer.addEventListener("change", updateCameraAvailability);
+updateCameraAvailability();
 $("take-photo").addEventListener("click", () => cameraInput.click());
 cameraInput.addEventListener("change", () => {
   const photo = cameraInput.files[0];
@@ -118,6 +122,7 @@ function showAnalysisForm(focusUpload = false) {
   }
 }
 const comparison = createComparison({ api, showPage, openRecord });
+const resultViewer = createDetectionViewer($("result-viewer"), { imageId: "result-image" });
 $("analysis-tab").addEventListener("click", () => showAnalysisForm());
 $("history-tab").addEventListener("click", () => { showPage("history"); loadHistory(true); });
 $("comparison-tab").addEventListener("click", () => comparison.open());
@@ -129,8 +134,7 @@ $("new-analysis").addEventListener("click", () => showAnalysisForm(true));
 
 function setResultImage(annotated) {
   if (!currentRecord) return;
-  $("result-image").src = annotated ? currentRecord.annotated_image_url : currentRecord.original_image_url;
-  $("result-image").alt = annotated ? "여드름 탐지 결과" : "분석에 사용한 원본 사진";
+  resultViewer.setAnnotated(annotated);
   $("result-label-guide").hidden = !annotated || currentRecord.count === 0;
   $("show-annotated").classList.toggle("selected",annotated);
   $("show-original").classList.toggle("selected",!annotated);
@@ -139,7 +143,6 @@ function setResultImage(annotated) {
 }
 $("show-annotated").addEventListener("click", () => setResultImage(true));
 $("show-original").addEventListener("click", () => setResultImage(false));
-$("result-image").addEventListener("error", () => notice("저장된 결과 이미지를 불러오지 못했습니다. 서버와 저장 폴더를 확인해 주세요."));
 
 function renderResult(record, scroll=true) {
   currentRecord = record;
@@ -149,17 +152,9 @@ function renderResult(record, scroll=true) {
   $("result-date").textContent = `촬영일 ${record.captured_on.replaceAll("-", ".")}`;
   $("result-count").textContent = record.count;
   $("result-message").textContent = record.count ? "상자는 모델이 여드름으로 탐지한 위치입니다. 누락되거나 잘못 탐지된 부분이 있을 수 있어요." : "모델이 탐지한 여드름이 없습니다. 피부 상태가 정상이라는 판정을 뜻하지는 않습니다.";
-  $("result-detection-details").hidden = !record.count;
-  $("result-detection-details").open = false;
   $("result-model-details").open = false;
   renderCaptureContext($("result-capture-context"), record);
-  $("detection-list").replaceChildren();
-  record.detections.forEach((detection,index) => {
-    const row=document.createElement("li"), label=document.createElement("span"), value=document.createElement("span");
-    label.textContent = `#${index + 1}`;
-    value.textContent = detection.confidence.toFixed(2);
-    row.append(label,value);$("detection-list").append(row);
-  });
+  resultViewer.render(record);
   $("model-details").replaceChildren();
   for (const [name,value] of [["분석 시각",new Date(record.created_at).toLocaleString("ko-KR")],["모델",record.model_id],["탐지 기준 점수",record.confidence_threshold],["입력 크기",`${record.image_size} × ${record.image_size}`],["실행 장치",record.device],["분석 이미지",`${record.width} × ${record.height}`],["가중치 SHA-256",record.weights_sha256]]) {
     const term=document.createElement("dt"), description=document.createElement("dd");term.textContent=name;description.textContent=value;$("model-details").append(term,description);
@@ -192,7 +187,7 @@ $("upload-form").addEventListener("submit",async event => {
     $("captured-on").disabled = false;
     $("capture-context-inputs").disabled = false;
     $("analysis-progress").hidden = true;
-    $("analyze-label").textContent = "사진 분석하고 기록하기";
+    $("analyze-label").textContent = "분석하고 기록하기";
     updateButton();
   }
 });
@@ -208,8 +203,12 @@ async function loadHistory(reset) {
       const image=document.createElement("img");image.src=record.original_image_url;image.alt=`${record.captured_on} 촬영 사진`;image.loading="lazy";
       const info=document.createElement("div");info.className="history-info";
       const title=document.createElement("strong");title.textContent=record.captured_on.replaceAll("-", ".");
-      const detail=document.createElement("p");detail.textContent=`탐지 ${record.count}개`;
-      const action=document.createElement("span");action.textContent="결과 보기 ↗";detail.append(action);info.append(title,detail);card.append(image,info);
+      const detail=document.createElement("p"), countLabel=document.createElement("span"), count=document.createElement("strong");
+      countLabel.textContent="탐지 ";count.className="history-detection-count";count.textContent=`${record.count}개`;
+      const action=document.createElement("span");action.className="history-action";action.textContent="결과 보기 ›";
+      detail.append(countLabel,count,action);info.append(title,detail);
+      if(record.capture_note) {const note=document.createElement("p");note.className="history-note";note.textContent=record.capture_note;info.append(note);}
+      card.append(image,info);
       card.addEventListener("click",()=>openRecord(record.id));$("history-grid").append(card);
     }
     historyOffset+=listing.items.length;

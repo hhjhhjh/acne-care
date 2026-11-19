@@ -1,10 +1,10 @@
-const fields = [
+export const captureConditionFields = [
   ["capture_lighting", "조명"],
   ["capture_angle", "각도"],
   ["capture_distance", "거리"],
   ["capture_filter", "필터"],
-  ["capture_note", "메모"],
 ];
+const fields = [...captureConditionFields, ["capture_note", "메모"]];
 
 export function configureCaptureContext({ capture_options, capture_note_limit }) {
   for (const [name, choices] of Object.entries(capture_options)) {
