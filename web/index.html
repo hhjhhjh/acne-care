@@ -22,6 +22,7 @@
   <main>
     <div class="workspace-topbar"><span>나의 피부 기록</span><span>사진으로 남기는 작은 변화</span></div>
     <div id="notice" class="notice" role="alert" hidden></div>
+    <p id="record-message" class="record-message" role="status" hidden></p>
     <section id="analysis-page" aria-label="사진 분석">
       <div id="analysis-entry">
         <div class="intro"><p class="eyebrow">오늘의 기록</p><h1 id="intro-title">오늘의 피부를<br><span class="text-accent">기록해 보세요</span></h1><p class="intro-copy">사진 한 장으로 탐지 결과를 확인하고,<br class="desktop-break"> 지난 기록과 함께 살펴보세요.</p></div>
@@ -87,6 +88,18 @@
           <div class="result-actions"><button id="compare-current" type="button" class="secondary-button">과거 기록과 비교하기 <span aria-hidden="true">→</span></button></div>
           <div class="result-details">
             <div id="result-capture-context" class="result-capture-context"></div>
+            <section class="record-management" aria-labelledby="record-management-title">
+              <div class="record-management-heading"><h2 id="record-management-title">기록 관리</h2><button id="edit-record-note" type="button" class="text-button" disabled>메모 수정</button></div>
+              <form id="record-note-form" hidden>
+                <label for="record-note">촬영 메모</label>
+                <input id="record-note" type="text" autocomplete="off" aria-describedby="record-note-help record-note-error">
+                <p id="record-note-help" class="record-note-help"><span>비워서 저장하면 메모가 지워져요.</span><span id="record-note-count"></span></p>
+                <p id="record-note-error" class="record-error" role="alert" hidden></p>
+                <div class="record-note-actions"><button id="cancel-record-note" type="button" class="text-button">취소</button><button id="save-record-note" type="submit" class="primary-button">메모 저장</button></div>
+              </form>
+              <p id="record-note-status" class="record-note-status" role="status" hidden></p>
+              <button id="delete-record" type="button" class="danger-text-button" disabled>이 기록 삭제</button>
+            </section>
             <details id="result-model-details" class="model-details"><summary>분석에 사용한 모델 정보</summary><dl id="model-details"></dl></details>
           </div>
         </div>
@@ -165,6 +178,13 @@
       </section>
     </section>
   </main>
+  <dialog id="delete-record-dialog" class="record-delete-dialog" aria-labelledby="delete-record-title" aria-describedby="delete-record-description delete-record-warning">
+    <h2 id="delete-record-title">이 기록을 삭제할까요?</h2>
+    <p id="delete-record-description" class="delete-record-description"></p>
+    <p id="delete-record-warning">사진과 탐지 결과, 메모가 함께 삭제돼요.<br>삭제한 기록은 복구할 수 없어요.</p>
+    <p id="delete-record-error" class="record-error" role="alert" hidden></p>
+    <div class="delete-dialog-actions"><button id="cancel-delete-record" type="button" class="secondary-button" autofocus>유지하기</button><button id="confirm-delete-record" type="button" class="danger-button">삭제하기</button></div>
+  </dialog>
   <footer><span class="footer-brand">acnecare</span><p>연구용 프로토타입입니다. 탐지 결과는 의료 진단을 제공하지 않습니다.</p></footer>
 </body>
 </html>

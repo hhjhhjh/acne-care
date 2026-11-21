@@ -18,6 +18,7 @@ export function createComparison({ api, showPage, openRecord }) {
   const extraIds = new Set();
   let offset = 0, total = 0, loading = false, comparing = false;
   let result = null, limit = 2;
+  let revision = 0, reloadPending = false;
   const photoTimeline = createPhotoTimeline($("comparison-timeline"));
 
   function setURL() {
@@ -124,7 +125,8 @@ export function createComparison({ api, showPage, openRecord }) {
   }
 
   async function loadRecords(reset, preferredCurrent = null) {
-    if (loading || comparing) return;
+    if (loading || comparing) { if (reset) reloadPending = true; return; }
+    const requestedRevision = revision;
     const previousId = $("previous-record").value;
     const currentId = preferredCurrent?.id || $("current-record").value;
     if (reset) { records.clear(); extraIds.clear(); offset = 0; total = 0; clearResult(); }
@@ -134,18 +136,24 @@ export function createComparison({ api, showPage, openRecord }) {
     $("comparison-picker-status").textContent = "저장된 기록을 불러오는 중입니다.";
     try {
       const listing = await api(`/api/analyses?limit=100&offset=${offset}`);
+      if (requestedRevision !== revision) return;
       listing.items.forEach(record => records.set(record.id, record));
       offset += listing.items.length;
       total = listing.total;
       populate(previousId, currentId);
       pickerStatus();
     } catch (error) {
+      if (requestedRevision !== revision) return;
       // Rebuild the choices even on failure so old options cannot select cleared records.
       populate(previousId, currentId);
       $("comparison-picker-status").textContent = error.message;
     } finally {
       loading = false;
       updateControls();
+      if (reloadPending) {
+        reloadPending = false;
+        if (!$("comparison-page").hidden) loadRecords(true);
+      }
     }
   }
 
@@ -231,6 +239,7 @@ export function createComparison({ api, showPage, openRecord }) {
 
   async function compare(ids, scroll = true) {
     if (loading || comparing) return;
+    const requestedRevision = revision;
     clearResult();
     comparing = true; updateControls();
     $("comparison-picker-status").textContent = "저장된 분석 결과를 비교하고 있습니다.";
@@ -238,16 +247,24 @@ export function createComparison({ api, showPage, openRecord }) {
       if (ids.length === 2) {
         const params = new URLSearchParams({ previous_id: ids[0] || "", current_id: ids[1] || "" });
         const { previous, current, comparison } = await api(`/api/comparisons?${params}`);
+        if (requestedRevision !== revision) return;
         render({ records: [previous, current], steps: [comparison] }, scroll);
       } else {
         const params = new URLSearchParams(ids.map(id => ["record_id", id]));
-        render(await api(`/api/comparisons/series?${params}`), scroll);
+        const series = await api(`/api/comparisons/series?${params}`);
+        if (requestedRevision !== revision) return;
+        render(series, scroll);
       }
       pickerStatus();
     } catch (error) {
+      if (requestedRevision !== revision) return;
       $("comparison-picker-status").textContent = error.message;
     } finally {
       comparing = false; updateControls();
+      if (reloadPending) {
+        reloadPending = false;
+        if (!$("comparison-page").hidden) loadRecords(true);
+      }
     }
   }
 
@@ -283,6 +300,14 @@ export function createComparison({ api, showPage, openRecord }) {
     if (!$("comparison-page").hidden && !$("comparison-report").hidden) window.print();
   });
   return {
+    invalidate() {
+      revision++;
+      clearResult();
+      records.clear(); extraIds.clear(); offset = 0; total = 0;
+      populate(); pickerStatus(); updateControls();
+      for (const id of ["comparison-images", "report-photos", "report-bars", "report-comments"]) $(id).replaceChildren();
+      if (!$("comparison-page").hidden) loadRecords(true);
+    },
     setLimit(value) { limit = value ?? 2; },
     async open(currentRecord = null) {
       showPage("comparison");
