@@ -7,7 +7,7 @@ import warnings
 from dataclasses import asdict, dataclass
 from datetime import date, datetime, timezone
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Callable, Protocol
 from uuid import uuid4
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps, UnidentifiedImageError
@@ -31,6 +31,8 @@ class AnalysisRepository(Protocol):
     def insert(self, record: dict[str, Any], detections: tuple[Detection, ...]) -> None: ...
     def get(self, analysis_id: str) -> dict[str, Any] | None: ...
     def list(self, limit: int, offset: int) -> dict[str, Any]: ...
+    def update_note(self, analysis_id: str, note: str | None) -> bool: ...
+    def delete(self, analysis_id: str, *, remove_images: Callable[[], None]) -> bool: ...
 
 
 class InvalidImage(ValueError):
@@ -67,6 +69,22 @@ class AnalysisService:
         self.repository = repository
         self.storage_root = storage_root
         self.max_pixels = max_pixels
+
+    def update_note(self, analysis_id: str, note: str) -> dict[str, Any] | None:
+        normalized = CaptureDetails(capture_note=note).capture_note
+        if not self.repository.update_note(analysis_id, normalized):
+            return None
+        return self.repository.get(analysis_id)
+
+    def delete(self, analysis_id: str) -> bool:
+        # Only delete the directory named for this canonical record ID.
+        directory = self.storage_root / analysis_id
+
+        def remove_images():
+            if directory.exists():
+                shutil.rmtree(directory)
+
+        return self.repository.delete(analysis_id, remove_images=remove_images)
 
     def analyze(self, data: bytes, captured_on: date, *, capture: CaptureDetails = CaptureDetails()) -> dict[str, Any]:
         if captured_on > date.today():

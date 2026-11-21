@@ -11,6 +11,7 @@ from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+from pydantic import BaseModel, ConfigDict, Field
 
 from acne_care.adapters.sqlite_repository import SQLiteAnalysisRepository
 from acne_care.api.settings import PROJECT_ROOT, Settings
@@ -18,6 +19,11 @@ from acne_care.application.analysis import AnalysisService, InvalidImage, ModelI
 from acne_care.application.capture_context import CAPTURE_NOTE_LIMIT, CAPTURE_OPTIONS, CaptureDetails
 from acne_care.application.comparison import COMPARISON_LIMIT, compare_analyses
 from acne_care.ports.acne_detector import AcneDetector
+
+
+class NoteUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    capture_note: str = Field(max_length=CAPTURE_NOTE_LIMIT)
 
 
 def _public_record(record):
@@ -54,11 +60,11 @@ def create_app(settings: Settings | None = None, *, detector: AcneDetector | Non
     app = FastAPI(title="acne-care", lifespan=lifespan)
     @app.middleware("http")
     async def local_request_checks(request, call_next):
-        if request.method == "POST":
+        if request.method in {"POST", "PATCH", "DELETE"}:
             origin = request.headers.get("origin")
             same_origin = origin == f"{request.url.scheme}://{request.url.netloc}"
             if not same_origin and (preview_address or origin):
-                return JSONResponse(status_code=403, content={"detail": "이 화면에서 직접 분석을 요청해 주세요."})
+                return JSONResponse(status_code=403, content={"detail": "이 화면에서 직접 변경을 요청해 주세요."})
             length = request.headers.get("content-length")
             if length and length.isdigit() and int(length) > settings.max_upload_bytes + 65536:
                 return JSONResponse(status_code=413, content={"detail": "사진은 10MB 이하로 선택해 주세요."})
@@ -130,6 +136,32 @@ def create_app(settings: Settings | None = None, *, detector: AcneDetector | Non
     @app.get("/api/analyses/{analysis_id}")
     def analysis_detail(analysis_id: str):
         return _public_record(get_record(analysis_id))
+
+    @app.patch("/api/analyses/{analysis_id}")
+    def update_note(analysis_id: str, update: NoteUpdate):
+        record = get_record(analysis_id)
+        try:
+            updated = app.state.analysis_service.update_note(record["id"], update.capture_note)
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from error
+        except Exception as error:
+            logging.getLogger(__name__).exception("Record note update failed")
+            raise HTTPException(500, "메모를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.") from error
+        if updated is None:
+            raise HTTPException(404, "분석 기록을 찾을 수 없습니다.")
+        return _public_record(updated)
+
+    @app.delete("/api/analyses/{analysis_id}")
+    def delete_record(analysis_id: str):
+        record = get_record(analysis_id)
+        try:
+            deleted = app.state.analysis_service.delete(record["id"])
+        except Exception as error:
+            logging.getLogger(__name__).exception("Record deletion failed")
+            raise HTTPException(500, "기록을 삭제하지 못했습니다. 사진 파일 접근 권한을 확인한 뒤 다시 시도해 주세요.") from error
+        if not deleted:
+            raise HTTPException(404, "분석 기록을 찾을 수 없습니다.")
+        return {"deleted": True, "id": record["id"]}
 
     @app.get("/api/comparisons")
     def compare_records(previous_id: str, current_id: str):

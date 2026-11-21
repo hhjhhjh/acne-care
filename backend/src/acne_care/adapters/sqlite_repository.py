@@ -3,7 +3,7 @@ from __future__ import annotations
 import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from acne_care.application.capture_context import CAPTURE_COLUMNS
 from acne_care.domain import Detection
@@ -92,3 +92,15 @@ class SQLiteAnalysisRepository:
             total = connection.execute("SELECT COUNT(*) FROM analyses").fetchone()[0]
             rows = connection.execute(SELECT + " ORDER BY captured_on DESC, created_at DESC, id DESC LIMIT ? OFFSET ?", (limit, offset))
             return {"items": [dict(row) for row in rows], "total": total, "limit": limit, "offset": offset}
+
+    def update_note(self, analysis_id: str, note: str | None) -> bool:
+        with self._connection() as connection:
+            return connection.execute("UPDATE analyses SET capture_note=? WHERE id=?", (note, analysis_id)).rowcount == 1
+
+    def delete(self, analysis_id: str, *, remove_images: Callable[[], None]) -> bool:
+        with self._connection() as connection:
+            deleted = connection.execute("DELETE FROM analyses WHERE id=?", (analysis_id,)).rowcount == 1
+            if deleted:
+                # Keep the row and its detections retryable if image removal fails.
+                remove_images()
+            return deleted
