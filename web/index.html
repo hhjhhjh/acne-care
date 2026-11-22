@@ -9,6 +9,37 @@
   <script src="/app.js" type="module"></script>
 </head>
 <body>
+  <section id="welcome-screen" class="welcome-screen" role="main" aria-labelledby="welcome-title" hidden>
+    <div class="welcome-shell">
+      <div class="welcome-brand brand"><span class="brand-mark" aria-hidden="true"></span>acne<span class="brand-light">care</span></div>
+      <div class="welcome-layout">
+        <div class="welcome-copy">
+          <p class="eyebrow">나를 위한 작은 기록 습관</p>
+          <h1 id="welcome-title" tabindex="-1">사진으로 남기는<br><span class="text-accent">나의 피부 기록</span></h1>
+          <p class="welcome-description">오늘의 사진을 남기고,<br>지난 기록과 함께 변화를 살펴보세요.</p>
+          <div class="welcome-features" aria-label="주요 기능">
+            <span>사진 분석</span><span>기록 보관</span><span>변화 비교</span>
+          </div>
+          <button id="welcome-start" class="primary-button" type="button">시작하기 <span aria-hidden="true">→</span></button>
+          <p class="welcome-footnote">사진 한 장으로, 오늘부터 차근차근.</p>
+        </div>
+        <div class="welcome-art" aria-hidden="true">
+          <div class="welcome-orbit"></div>
+          <div class="welcome-leaf"><span class="brand-mark"></span></div>
+          <div class="welcome-photo-card">
+            <span class="welcome-art-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="9" cy="9" r="2"/><path d="m4 17 5-5 5 4 3-3 3 3"/></svg></span>
+            <span>오늘의 사진<strong>나를 위한 기록</strong></span>
+            <span class="welcome-check">✓</span>
+          </div>
+          <div class="welcome-chart-card">
+            <span class="welcome-chart-caption">차곡차곡 모이는 변화</span>
+            <svg viewBox="0 0 220 65" fill="none"><path class="welcome-chart-grid" d="M4 16h212M4 40h212M4 64h212"/><path class="welcome-chart-path" d="m8 43 50-15 51 12 51-24 51 9"/><g class="welcome-chart-dots"><circle cx="8" cy="43" r="4"/><circle cx="58" cy="28" r="4"/><circle cx="109" cy="40" r="4"/><circle cx="160" cy="16" r="4"/><circle cx="211" cy="25" r="4"/></g></svg>
+          </div>
+          <span class="welcome-spark welcome-spark-one">✦</span><span class="welcome-spark welcome-spark-two">✧</span>
+        </div>
+      </div>
+    </div>
+  </section>
   <header class="site-header">
     <div class="app-brand"><a class="brand" href="/" aria-label="acne-care 처음으로"><span class="brand-mark" aria-hidden="true"></span>acne<span class="brand-light">care</span></a><p class="brand-caption">나를 위한 피부 기록</p></div>
     <nav aria-label="주 메뉴">
