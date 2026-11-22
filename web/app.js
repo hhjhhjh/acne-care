@@ -3,6 +3,7 @@ import { createComparison } from "./comparison.js";
 import { configureCaptureContext, renderCaptureContext } from "./capture-context.js";
 import { createDetectionViewer } from "./detection-viewer.js";
 import { createRecordManagement } from "./record-management.js";
+import { createWelcome } from "./welcome.js";
 
 const $ = id => document.getElementById(id);
 let selectedFile = null, previewURL = null, busy = false, ready = false, currentRecord = null;
@@ -285,4 +286,8 @@ async function start() {
     await openRecord(params.get("analysis"), false);
   }
 }
+createWelcome({ onStart: () => {
+  $("upload-title").focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+} });
 start();
