@@ -21,10 +21,10 @@
 <p align="center">
   <img src="docs/assets/screenshots/app-welcome.png" alt="acne-care 모바일 시작화면" width="200">
   &nbsp;
-  <img src="docs/assets/screenshots/app-report.png" alt="기록 수, 촬영일 간격과 탐지 개수 그래프가 있는 비교 리포트" width="510">
+  <img src="docs/assets/screenshots/app-report.png" alt="세 기록의 탐지 개수가 16개, 8개, 4개로 표시된 비교 리포트" width="510">
 </p>
 
-<p align="center"><sub>시작화면과 비교 리포트 · 시연용 예시 사진이며 실제 치료·경과 관찰 자료가 아닙니다.</sub></p>
+<p align="center"><sub>시작화면과 비교 리포트 · 시연용 예시이며 실제 치료·경과 관찰 자료가 아닙니다.</sub></p>
 
 **[시연 영상 보기](https://youtube.com/shorts/VC3mpvTDcXo)**
 
@@ -52,10 +52,10 @@ acne-care는 같은 사람의 피부 사진을 촬영일별로 보관하고 탐�
 <summary>여러 기록 비교 화면 펼쳐 보기</summary>
 
 <p align="center">
-  <img src="docs/assets/screenshots/app-comparison.png" alt="세 기록의 탐지 개수 그래프와 사진 타임라인" width="100%">
+  <img src="docs/assets/screenshots/app-comparison.png" alt="탐지 개수 16개, 8개, 4개의 그래프와 세 사진의 타임라인" width="100%">
 </p>
 
-시연을 위해 첫 사진을 중간 기록에 반복 사용했습니다. 사진 속 개수 차이는 실제 치료 효과를 뜻하지 않습니다.
+사진 속 개수 차이는 실제 치료 효과를 뜻하지 않습니다.
 
 </details>
 
