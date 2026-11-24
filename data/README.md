@@ -42,9 +42,7 @@ Test 47장이다. `data/processed/`는 Git에서 제외되므로 생성 코드�
 
 두 이미지는 같지만 라벨 수는 각각 11개와 21개로 서로 다르다. 따라서 test 쪽 이미지를 [제외 목록](splits/acne-yolov8-v1-exclusions.txt)에 기록했고, 모델 비교에는 나머지 test 이미지 47개를 사용한다.
 
-현재 검사는 파일이 완전히 같은 경우만 확인했다. 변형된 유사 이미지와 동일 인물의 분할 간 중복 여부는 아직 확인하지 못했다. 이 검사가 끝나기 전에는 47개 비교 집합의 성능을 외부 일반화 성능으로 해석하지 않는다.
-
-검사를 마치기 전에는 제공된 test 분할의 성능을 최종 성능으로 보고하지 않는다.
+초기 검사는 파일 내용이 완전히 같은 경우를 확인한 것이다. 이후 dataset-v3를 구성할 때는 파일명과 이미지 유사도도 검사했다. 다만 동일 인물의 분할 간 중복 여부는 검증하지 못했으므로 평가 결과의 일반화 범위를 해석할 때 이 한계를 함께 고려한다.
 
 ## 외부 데이터 후보
 
@@ -54,8 +52,9 @@ Test 47장이다. `data/processed/`는 Git에서 제외되므로 생성 코드�
 
 2026년 10월 22일에는 Kaggle의
 [`Acne | Computer Vision`](https://www.kaggle.com/datasets/imtkaggleteam/acne-computer-vision)을
-첫 후보로 검사했다. 아직 학습 데이터로 승인하거나 병합하지 않았다. 검사 결과와 보류 근거는
+첫 후보로 검사했다. 당시 검사 결과와 병합 보류 근거는
 [`external-dataset-candidate-audit.md`](../docs/experiments/external-dataset-candidate-audit.md)에 기록했다.
+아래 표본 생성 명령은 초기 검토 절차이며, 이후 라벨 편집과 dataset-v3 반영 과정은 다음 절에 설명한다.
 
 다음 명령은 후보의 Roboflow CSV 주석을 검사하고 `dataset-v2`와 이미지 중복을 비교한다.
 상세 결과에는 원본 파일 이름이 들어갈 수 있으므로 Git에서 제외된 `runs/` 아래에 저장한다.
@@ -84,3 +83,20 @@ PYTHONPATH=backend/src .venv/training/bin/python ml/dataset/prepare_label_review
   --dataset-root runs/dataset-audit/external-candidate-review-dataset \
   --output-directory runs/dataset-audit/external-candidate-review
 ```
+
+## 외부 라벨 편집과 dataset-v3 구성
+
+초기 표본 검토 이후 외부 이미지 전체를 열어 바운딩 박스를 수정할 수 있는 편집 화면을 만들었다.
+검토 완료로 표시한 이미지의 편집 결과를 적용하고, 나머지 이미지는 기존 라벨을 유지했다.
+따라서 외부 데이터 전체를 사람이 검증한 것으로 취급하지 않는다.
+[편집 결과 적용 코드](../ml/dataset/apply_external_label_edits.py)는 완료한 편집만 반영한다.
+
+[dataset-v3 생성 코드](../ml/dataset/build_dataset_v3.py)는 기존 dataset-v2의 분할을 유지하고
+외부 이미지를 Train·Validation·Test로 다시 나눈다. 파일명과 이미지 유사도에 따라 묶인 외부
+이미지는 같은 분할에 배치하며, 검토 여부와 상자 수 분포를 분할 시 고려한다.
+동일 인물의 분할 간 중복 부재를 보장하는 절차는 아니다.
+
+2026년 11월 10일 학습·평가에 사용한 데이터 수, 외부 라벨의 사람 검토 범위와 모델 비교 결과는
+[v2·v3 비교 실험](../docs/experiments/yolo11n-dataset-v3-comparison.md)과
+[집계 JSON](../docs/experiments/yolo11n-dataset-v3-comparison.json)에 기록했다.
+서비스에서 사용하는 기본 모델은 [모델 설정](../models/detector-baseline.yaml)을 따른다.
