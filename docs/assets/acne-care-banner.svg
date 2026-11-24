@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="title description">
+  <title id="title">acne-care</title>
+  <desc id="description">사진으로 남기는 나의 피부 기록. 사진 분석과 기록 관리, 여러 기록 비교를 제공하는 웹앱.</desc>
+  <rect width="1280" height="320" rx="28" fill="#F5F7F3"/>
+  <circle cx="1160" cy="160" r="196" fill="#EDF4EE"/>
+  <g transform="translate(68 55)">
+    <rect width="64" height="64" rx="21" fill="#397A68"/>
+    <path d="M24 47C12 38 24 14 41 15C51 25 40 47 24 47Z" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+    <path d="M27 43L37 22" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif">
+    <text x="149" y="102" fill="#243B38" font-size="55" font-weight="750" letter-spacing="-2">acne<tspan font-weight="400">care</tspan></text>
+    <text x="68" y="190" fill="#276450" font-size="38" font-weight="650" letter-spacing="-1">사진으로 남기는 나의 피부 기록</text>
+    <text x="70" y="244" fill="#5C7268" font-size="21">사진 분석 · 기록 관리 · 여러 기록 비교</text>
+  </g>
+  <g transform="translate(1090 99) rotate(15 45 55)" fill="none" stroke="#AFC9B9" stroke-width="5">
+    <path d="M22 112C-10 82 26 2 76 3C107 32 75 113 22 112Z"/>
+    <path d="M26 103L67 20" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+</svg>
