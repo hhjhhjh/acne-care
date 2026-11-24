@@ -21,3 +21,9 @@ models/**/*.onnx
 # 실험 결과
 mlruns/
 runs/
+
+# 발표 제작 산출물과 로컬 검토 기록
+/presentation-package/
+/presentation-review/
+/presentation-review-17/
+/docs/superpowers/reviews/
