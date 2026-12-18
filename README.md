@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://youtube.com/shorts/VC3mpvTDcXo">시연 영상</a> ·
-  <a href="#발표-자료">발표 자료</a> ·
+  <a href="#발표-및-보고서">발표 및 보고서</a> ·
   <a href="#주요-기능">주요 기능</a> ·
   <a href="#모델-성능">모델 성능</a> ·
   <a href="#시작하기">시작하기</a>
@@ -172,14 +172,15 @@ node --experimental-default-type=module --test web/tests/*.test.mjs
 | `references/` | 이전 프로젝트의 모델 출처와 참고 정보를 보관합니다. |
 | `scripts/` | 휴대폰 미리보기와 모델 가져오기 명령을 제공합니다. |
 
-## 발표 자료
+## 발표 및 보고서
 
-각 발표 시점의 개발 내용과 실험 결과를 담았습니다.
+중간·최종 발표 자료와 최종보고서를 확인할 수 있습니다.
 
-| 발표 | 자료 |
+| 구분 | 자료 |
 |---|---|
 | 중간발표 | [중간발표 PDF](docs/presentations/midterm-presentation.pdf) |
 | 최종발표 | [최종발표 PDF](docs/presentations/final-presentation.pdf) |
+| 최종보고서 | [최종보고서 PDF](docs/reports/final-report.pdf) |
 
 ## 한계와 참고자료
 
